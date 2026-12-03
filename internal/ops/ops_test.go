@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -16,8 +17,16 @@ type fixture struct {
 	t       *testing.T
 	manager *Manager
 	server  int64
-	// trail records what ran, in order: "run:a", "undo:b".
+	// trail records what ran, in order: "run:a", "undo:b". Two jobs may run
+	// at once — one on a server, one on a device — so steps write it under mu.
+	mu    sync.Mutex
 	trail []string
+}
+
+func (f *fixture) mark(what string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.trail = append(f.trail, what)
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -48,7 +57,7 @@ func (f *fixture) steps(failAt *string) []Step {
 		steps = append(steps, Step{
 			ID: id,
 			Run: func(_ context.Context, run *Run) error {
-				f.trail = append(f.trail, "run:"+id)
+				f.mark("run:" + id)
 				run.Detail("did " + id)
 				if failAt != nil && *failAt == id {
 					return Fail("boom", id+" broke", map[string]any{"n": 1})
@@ -56,7 +65,7 @@ func (f *fixture) steps(failAt *string) []Step {
 				return nil
 			},
 			Undo: func(context.Context, *Run) error {
-				f.trail = append(f.trail, "undo:"+id)
+				f.mark("undo:" + id)
 				return nil
 			},
 		})

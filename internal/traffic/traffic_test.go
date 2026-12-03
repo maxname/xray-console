@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -229,12 +230,16 @@ func TestCollectorAsksOnlyServersThatCountAndAreFree(t *testing.T) {
 	counting, old, busy, down := f.server("counting", "2"), f.server("old", ""), f.server("busy", "2"), f.server("down", "2")
 	bare, _ := f.servers.Create(ctx, servers.NewServer{Name: "bare", Host: "192.0.2.11", SSHPort: 22, SSHUser: "root", HostKey: "k"})
 
+	// The collector asks several servers at a time.
+	var mu sync.Mutex
 	asked := map[int64]int{}
 	now := time.Date(2026, 11, 23, 12, 30, 0, 0, time.Local)
 	collector := &Collector{
 		Servers: f.servers, Store: f.store,
 		Query: func(_ context.Context, id int64) (string, error) {
+			mu.Lock()
 			asked[id]++
+			mu.Unlock()
 			if id == down.ID {
 				return "", errors.New("no route to host")
 			}
