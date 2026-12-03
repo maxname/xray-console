@@ -286,6 +286,9 @@ func TestADevicesProxyPasswordIsShownOnlyWhileItIsAskedFor(t *testing.T) {
 	if created.status != http.StatusCreated {
 		t.Fatalf("create: %d %s", created.status, created.raw)
 	}
+	// Adding a device starts its set-up, and settings are not taken while a
+	// job runs: let it end (nothing answers at that address) first.
+	h.devices.Wait()
 	device := func(resp response) map[string]any {
 		t.Helper()
 		list, _ := resp.body["devices"].([]any)
