@@ -5,6 +5,7 @@ import {
   ApiError,
   type Server,
 } from '@/lib/api'
+import { type Translate } from '@/lib/errors'
 
 export function configKey(serverId: number) {
   return ['servers', serverId, 'config'] as const
@@ -32,7 +33,7 @@ export function serverNames(value: unknown): string {
 }
 
 export function explain(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: Translate,
   error: unknown,
 ): string {
   if (error instanceof ApiError) {
