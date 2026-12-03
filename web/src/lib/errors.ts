@@ -1,7 +1,16 @@
 import { ApiError } from '@/lib/api'
 
-/** The translate function as helpers outside components take it. */
-export type Translate = (key: string, options?: Record<string, unknown>) => string
+/**
+ * The translate function as helpers outside components take it.
+ *
+ * Two signatures, not one with an optional second parameter: i18next's own
+ * `t` takes its arguments as a union of tuples, and only a signature of a
+ * fixed length is matched against one of them.
+ */
+export interface Translate {
+  (key: string): string
+  (key: string, options: Record<string, unknown>): string
+}
 
 /**
  * The text for a request that was refused.

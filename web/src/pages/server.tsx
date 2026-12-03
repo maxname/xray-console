@@ -22,6 +22,7 @@ import {
   isKnownFormError,
   toInstallOptions,
 } from '@/lib/install-form'
+import { type Translate } from '@/lib/errors'
 import { explained, failureValues } from '@/lib/failures'
 import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -557,7 +558,7 @@ export function InstallSummary({
 
 function formatDuration(
   operation: Operation,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: Translate,
 ): string | null {
   if (operation.finished_at === null) {
     return null
